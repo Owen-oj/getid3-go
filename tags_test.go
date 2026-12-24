@@ -49,6 +49,8 @@ func plainMP3(t testing.TB) []byte {
 	return b
 }
 
+func newReader(b []byte) *bytes.Reader { return bytes.NewReader(b) }
+
 func analyzeBytes(t *testing.T, b []byte) *Info {
 	t.Helper()
 	info, err := Analyze(bytes.NewReader(b), int64(len(b)))

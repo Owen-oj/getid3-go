@@ -22,7 +22,13 @@ func (p *parser) parseFLAC() {
 		off += 4
 		switch kind {
 		case 0:
-			found = p.parseStreamInfo(p.src.read(off, size), &a)
+			var samples uint64
+			samples, found = parseStreamInfo(p.src.read(off, size), &a)
+			if samples > 0 {
+				p.info.Duration = seconds(float64(samples) / float64(a.SampleRate))
+			} else if found {
+				p.warn("FLAC stream does not state its length")
+			}
 		case 4:
 			if b := p.src.read(off, size); b != nil {
 				a.Encoder = p.parseVorbisComment(b)
@@ -42,22 +48,18 @@ func (p *parser) parseFLAC() {
 	}
 }
 
-// parseStreamInfo reads a STREAMINFO block and sets the duration.
-func (p *parser) parseStreamInfo(b []byte, a *AudioStream) bool {
+// parseStreamInfo reads a STREAMINFO block. The sample count is 0 if the
+// encoder did not know it.
+func parseStreamInfo(b []byte, a *AudioStream) (samples uint64, ok bool) {
 	if len(b) < 18 {
-		return false
+		return 0, false
 	}
 	v := uintBE(b[10:18]) // 20 bits rate, 3 channels, 5 bit depth, 36 samples
+	if v>>44 == 0 {
+		return 0, false
+	}
 	a.SampleRate = int(v >> 44)
 	a.Channels = int(v>>41&7) + 1
 	a.BitsPerSample = int(v>>36&31) + 1
-	if a.SampleRate == 0 {
-		return false
-	}
-	if samples := v & (1<<36 - 1); samples > 0 {
-		p.info.Duration = seconds(float64(samples) / float64(a.SampleRate))
-	} else {
-		p.warn("FLAC stream does not state its length")
-	}
-	return true
+	return v & (1<<36 - 1), true
 }

@@ -29,10 +29,20 @@ func (p *parser) detect(assumeMP3 bool) func(*parser) {
 		return (*parser).parseWAV
 	case has(0, "RIFF") && has(8, "AVI "):
 		return (*parser).parseAVI
+	case len(b) >= 8 && mp4First[string(b[4:8])]:
+		return (*parser).parseMP4
+	case isADTS(b):
+		return (*parser).parseAAC
 	case isMP3Frame(b), assumeMP3 && p.findMP3(p.start, 1<<20) >= 0:
 		return (*parser).parseMP3
 	}
 	return nil
+}
+
+// mp4First lists the boxes an MP4 or QuickTime file may start with.
+var mp4First = map[string]bool{
+	"ftyp": true, "styp": true, "moov": true, "moof": true, "mdat": true,
+	"free": true, "skip": true, "wide": true, "pnot": true,
 }
 
 func isMP3Name(name string) bool {

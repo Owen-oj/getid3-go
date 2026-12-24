@@ -25,6 +25,15 @@ var samples = map[string]string{
 	"wav.wav":            "wav",
 	"wav_rf64.wav":       "wav",
 	"avi.avi":            "avi",
+	"aac.aac":            "aac",
+	"m4a.m4a":            "mp4",
+	"m4a_alac.m4a":       "mp4",
+	"mp4_moov_end.mp4":   "mp4",
+	"mp4_faststart.mp4":  "mp4",
+	"mp4_fragmented.mp4": "mp4",
+	"mp4_rotated.mp4":    "mp4",
+	"mp4_multi.mp4":      "mp4",
+	"mov_hevc_pcm.mov":   "mov",
 }
 
 // known lists checks where we differ from the reference tool on purpose.
