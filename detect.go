@@ -7,6 +7,7 @@
 package getid3
 
 import (
+	"bytes"
 	"path/filepath"
 	"strings"
 )
@@ -15,10 +16,16 @@ import (
 // matches and assumeMP3 is set, MP3 is tried, because many encoders leave
 // garbage in front of the audio.
 func (p *parser) detect(assumeMP3 bool) func(*parser) {
+	b := p.src.read(p.start, min(maxMP3Check, p.end-p.start))
+	has := func(at int, magic string) bool {
+		return len(b) >= at && bytes.HasPrefix(b[at:], []byte(magic))
+	}
 	switch {
-	case isMP3Frame(p.src.read(p.start, min(maxMP3Check, p.end-p.start))):
-		return (*parser).parseMP3
-	case assumeMP3 && p.findMP3(p.start, 1<<20) >= 0:
+	case has(0, "fLaC"):
+		return (*parser).parseFLAC
+	case has(0, "OggS"):
+		return (*parser).parseOgg
+	case isMP3Frame(b), assumeMP3 && p.findMP3(p.start, 1<<20) >= 0:
 		return (*parser).parseMP3
 	}
 	return nil
