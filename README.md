@@ -60,9 +60,13 @@ info, err := getid3.Analyze(readerAt, size)      // anything that is an io.Reade
 ```
 
 `Analyze` reads only the parts that hold metadata, so it suits S3 and other
-remote storage; [example_test.go](example_test.go) shows how to use it with a
-presigned URL. The exception is MP3 and AAC files that do not state their
+remote storage; the [remote example](examples/remote/main.go) works with
+presigned URLs. The exception is MP3 and AAC files that do not state their
 length, where it has to step through the frames.
+
+The [examples](examples) folder has a small program for each common task: reading
+one file, listing tracks, saving artwork, scanning a folder, checking uploads and
+reading remote files.
 
 ## Methods
 
