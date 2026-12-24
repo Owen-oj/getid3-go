@@ -186,3 +186,15 @@ func TestVBRI(t *testing.T) {
 		t.Errorf("duration = %v, want %v; %+v", info.Duration.Seconds(), want, a)
 	}
 }
+
+func TestID3v23SplitDate(t *testing.T) {
+	f := func(id, v string) []byte { return join(id, be32(len(v)+1), 0, 0, 0, v) }
+	info := analyzeBytes(t, append(id3v2(3, 0, join(f("TYER", "1975"), f("TDAT", "3110"))), plainMP3(t)...))
+	want := Tags{"date": {"1975-10-31"}, "year": {"1975"}} // TDAT is day, then month
+	if !reflect.DeepEqual(info.Tags, want) {
+		t.Errorf("tags = %q, want %q", info.Tags, want)
+	}
+	if got := info.TagsBySource["id3v2"]; got.Get("date") != "3110" || got.Get("year") != "1975" {
+		t.Errorf("TagsBySource changed: %q", got)
+	}
+}

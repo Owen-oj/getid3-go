@@ -1,7 +1,8 @@
 # getid3-go
 
-Read tags, cover art and stream details from audio and video files in pure Go,
-with no dependencies and no external programs.
+Read tags, cover art and stream details from audio and video files, and edit
+the tags of MP3 and FLAC files, in pure Go with no dependencies and no external
+programs.
 
 This is a Go port of the most useful parts of James Heinrich's PHP library
 [getID3](https://github.com/JamesHeinrich/getID3). It is an independent project
@@ -65,8 +66,8 @@ presigned URLs. The exception is MP3 and AAC files that do not state their
 length, where it has to step through the frames.
 
 The [examples](examples) folder has a small program for each common task: reading
-one file, listing tracks, saving artwork, scanning a folder, checking uploads and
-reading remote files.
+one file, listing tracks, saving artwork, editing tags, scanning a folder,
+checking uploads and reading remote files.
 
 ## Methods
 
@@ -122,6 +123,37 @@ and `Bitrate` in bits per second.
 | `FrameRate()` | `29.97` |
 | `VideoBitrate()` | `4500000` |
 
+## Editing tags
+
+MP3 and FLAC files can be changed:
+
+```go
+err := getid3.Edit("song.mp3").
+	SetTitle("Bohemian Rhapsody").
+	SetArtist("Queen").
+	SetTrackNumber("11").
+	SetArtwork(jpeg).
+	Save()
+```
+
+There is a method for each of the tags above: `SetTitle`, `SetArtist`,
+`SetAlbum`, `SetAlbumArtist`, `SetComposer`, `SetYear`, `SetGenres`,
+`SetTrackNumber`, `SetDiscNumber`, `SetComment`, `SetLyrics`, `SetCopyright` and
+`SetBPM`. `Set("mood", "calm")` stores any other tag, and `Remove("mood",
+"comment")` removes tags.
+
+- **Only what you change is changed.** Other tags, pictures and data are kept,
+  even if this library does not understand them. The audio is copied byte for byte.
+- **Every copy is updated.** If an MP3 has ID3v2, ID3v1 and APE tags, all of them
+  get the new value. ID3v1 has room for only 30 characters.
+- **Your file is safe.** `Save` writes a new file, reads it back to check it, and
+  then swaps it in. If anything is wrong you get an error and the original stays as
+  it was. This needs enough free space for a second copy.
+- `SetArtwork` replaces the front cover and keeps other pictures. `RemoveArtwork`
+  removes them all.
+
+Files in other formats return `ErrCannotEdit`.
+
 ## Going further
 
 **Every track.** `info.Audio`, `info.Video` and `info.Subtitles` list all
@@ -144,7 +176,7 @@ is bounded. The parsers are fuzz tested.
 
 ## Not supported
 
-- Writing tags
+- Editing anything but MP3 and FLAC
 - WMA/WMV, FLV, MPEG-PS and MPEG-TS
 - Ogg files holding only Speex, FLAC or Theora
 - Free-format MP3, and QuickTime files with a compressed index
