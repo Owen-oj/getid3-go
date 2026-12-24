@@ -22,6 +22,9 @@ var samples = map[string]string{
 	"flac.flac":          "flac",
 	"vorbis.ogg":         "ogg",
 	"opus.opus":          "ogg",
+	"wav.wav":            "wav",
+	"wav_rf64.wav":       "wav",
+	"avi.avi":            "avi",
 }
 
 // known lists checks where we differ from the reference tool on purpose.

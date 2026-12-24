@@ -154,6 +154,7 @@ type parser struct {
 	start, end int64
 	sources    []string // tag sources in the order they were found
 	inflated   int64    // bytes decompressed so far
+	rf64Data   int64    // real size of the data chunk in RF64 files
 }
 
 func analyze(r io.ReaderAt, size int64, name string) (*Info, error) {

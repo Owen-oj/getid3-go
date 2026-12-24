@@ -25,6 +25,10 @@ func (p *parser) detect(assumeMP3 bool) func(*parser) {
 		return (*parser).parseFLAC
 	case has(0, "OggS"):
 		return (*parser).parseOgg
+	case has(8, "WAVE") && (has(0, "RIFF") || has(0, "RF64") || has(0, "BW64")):
+		return (*parser).parseWAV
+	case has(0, "RIFF") && has(8, "AVI "):
+		return (*parser).parseAVI
 	case isMP3Frame(b), assumeMP3 && p.findMP3(p.start, 1<<20) >= 0:
 		return (*parser).parseMP3
 	}
