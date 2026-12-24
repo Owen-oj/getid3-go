@@ -12,8 +12,13 @@ info, err := getid3.AnalyzeFile("holiday.mp4")
 if err != nil {
 	log.Fatal(err)
 }
-fmt.Println(info.Duration, info.Video[0].Codec, info.Video[0].Width, info.Video[0].Height)
-fmt.Println(info.Tags.Get("title"))
+
+info.Title()            // "Bohemian Rhapsody"
+info.Artist()           // "Queen"
+info.Playtime()         // "5:55"
+info.VideoCodec()       // "h264"
+info.VideoAspectRatio() // "16:9"
+info.IsVideo()          // true
 ```
 
 ## Install
@@ -46,17 +51,82 @@ For each file you get the duration, bitrate and every audio, video and subtitle
 track: codec, sample rate, channels, bit depth, picture size, frame rate,
 rotation and language, where the format records them.
 
-## Using it
+## Opening files
 
-**Any source.** `Analyze` takes an `io.ReaderAt` and a size, so it works on
-files, memory, and HTTP or object storage ranges. It reads only the parts that
-hold metadata, except for MP3 and AAC files that do not state their length,
-where it has to step through the frames.
+```go
+info, err := getid3.AnalyzeFile("song.flac")     // a path
+info, err := getid3.AnalyzeUpload(header)        // a *multipart.FileHeader from a web form
+info, err := getid3.Analyze(readerAt, size)      // anything that is an io.ReaderAt
+```
 
-**Tags.** `Info.Tags` merges every tag in the file under common names such as
-`title`, `artist`, `album`, `album_artist`, `date`, `track_number` and
-`totaltracks`. A key can have several values. `Info.TagsBySource` keeps each tag
-format separate, under the names getID3 uses.
+`Analyze` reads only the parts that hold metadata, so it suits S3 and other
+remote storage; [example_test.go](example_test.go) shows how to use it with a
+presigned URL. The exception is MP3 and AAC files that do not state their
+length, where it has to step through the frames.
+
+## Methods
+
+If a file does not have what you ask for, you get an empty string, zero or
+`false`, never a panic. Audio and video methods describe the first track.
+
+### File
+
+| | Example |
+|---|---|
+| `IsAudio()` | `true` if there is audio and no video |
+| `IsVideo()`, `HasVideo()` | `true` if there is a video track |
+| `HasAudio()` | `true` if there is an audio track |
+| `Playtime()` | `"3:45"`, `"1:02:03"` |
+| `SizeForHumans()` | `"4.20 MiB"` |
+
+These are fields, so they take no brackets: `Filename`, `Format` (`"mp4"`),
+`MIMEType` (`"video/mp4"`), `Size` in bytes, `Duration` as a `time.Duration`,
+and `Bitrate` in bits per second.
+
+### Tags and artwork
+
+| | Example |
+|---|---|
+| `Title()` | `"Bohemian Rhapsody"`, or the file name if there is no title |
+| `Artist()`, `Album()`, `AlbumArtist()`, `Composer()` | `"Queen"` |
+| `Year()` | `"1975"` |
+| `Genres()` | `[]string{"Rock"}` |
+| `TrackNumber()`, `DiscNumber()` | `"11"` |
+| `Comment()` | falls back to the description |
+| `Lyrics()`, `Copyright()`, `BPM()` | |
+| `HasArtwork()`, `ArtworkData()`, `ArtworkMIMEType()` | front cover if there is one, otherwise the first picture |
+
+### Audio
+
+| | Example |
+|---|---|
+| `AudioCodec()` | `"mp3"`, `"aac"`, `"flac"` |
+| `SampleRate()` | `44100` |
+| `Channels()`, `ChannelMode()` | `2`, `"stereo"` |
+| `AudioBitrate()`, `BitrateMode()` | `320000`, `"cbr"` |
+| `IsLossless()`, `BitsPerSample()` | `true`, `24` |
+| `Encoder()` | `"LAME3.100"` |
+
+### Video
+
+| | Example |
+|---|---|
+| `VideoCodec()` | `"h264"`, `"hevc"`, `"vp9"`, `"av1"` |
+| `VideoWidth()`, `VideoHeight()`, `VideoDimensions()` | `1920`, `1080` |
+| `VideoAspectRatio()` | `"16:9"` |
+| `VideoRotation()` | `90` for a portrait phone video, whose width and height are given unrotated |
+| `FrameRate()` | `29.97` |
+| `VideoBitrate()` | `4500000` |
+
+## Going further
+
+**Every track.** `info.Audio`, `info.Video` and `info.Subtitles` list all
+tracks, with their language and name. `info.Pictures` lists all pictures.
+
+**Every tag.** `info.Tags` holds all tags under common names, each with one or
+more values: `info.Tags.Get("replaygain_track_gain")`, `info.Tags["artist"]`.
+Totals are there too, as `totaltracks` and `totaldiscs`. `info.TagsBySource`
+keeps each tag format separate, under the names getID3 uses.
 
 **Codec names** are the ones FFmpeg uses: `h264`, `aac`, `pcm_s16le`.
 
@@ -75,6 +145,25 @@ is bounded. The parsers are fuzz tested.
 - Ogg files holding only Speex, FLAC or Theora
 - Free-format MP3, and QuickTime files with a compressed index
 - HE-AAC that does not declare itself, which is reported at half its sample rate
+
+## Coming from laravel-getid3
+
+The methods follow [laravel-getid3](https://github.com/Owen-oj/laravel-getid3)
+without the `get` prefix: `getTitle()` is `Title()`. The exceptions:
+
+| laravel-getid3 | getid3-go |
+|---|---|
+| `new GetId3($path)` | `getid3.AnalyzeFile(path)` |
+| `GetId3::fromUploadedFile($file)` | `getid3.AnalyzeUpload(header)` |
+| `GetId3::fromDiskAndPath($disk, $path)` | `getid3.Analyze(readerAt, size)` |
+| `getFileFormat()`, `getMimeType()`, `getFileSize()`, `getBitrate()` | fields `Format`, `MIMEType`, `Size`, `Bitrate` |
+| `getFileSizeForHumans()` | `SizeForHumans()` |
+| `getPlaytimeSeconds()` | `Duration.Seconds()` |
+| `getCopyrightInfo()` | `Copyright()` |
+| `getArtwork()` | `base64.StdEncoding.EncodeToString(info.ArtworkData())` |
+| `getMd5Data()`, `getSha1Data()`, `getEncoderOptions()` | not available |
+
+`TrackNumber()` and `DiscNumber()` leave out the total: `"4"`, not `"4/12"`.
 
 ## Development
 

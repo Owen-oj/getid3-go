@@ -15,7 +15,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -32,6 +34,9 @@ var (
 
 // Info describes a media file. Zero values mean "not known".
 type Info struct {
+	// Filename is the base name of the file, if there is one. For uploads it is
+	// whatever the client sent.
+	Filename string        `json:"filename,omitempty"`
 	Format   string        `json:"format"` // mp3, flac, ogg, wav, aac, mp4, mov, matroska, webm or avi
 	MIMEType string        `json:"mime_type"`
 	Size     int64         `json:"size"`
@@ -140,6 +145,20 @@ func AnalyzeFile(path string) (*Info, error) {
 	return analyze(f, st.Size(), path)
 }
 
+// AnalyzeUpload reads the metadata of a file posted to a web server, as found
+// in http.Request.MultipartForm or returned by http.Request.FormFile.
+//
+// The name comes from the client, so do not use Info.Filename, or Info.Title,
+// which falls back to it, to build a path.
+func AnalyzeUpload(file *multipart.FileHeader) (*Info, error) {
+	f, err := file.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return analyze(f, file.Size, file.Filename)
+}
+
 // Analyze reads the metadata of the size bytes in r. Only the parts that hold
 // metadata are read, so r can be backed by HTTP or object storage ranges.
 //
@@ -176,6 +195,9 @@ func analyze(r io.ReaderAt, size int64, name string) (*Info, error) {
 		src:  &source{r: r, size: size},
 		info: &Info{Size: size},
 		end:  size,
+	}
+	if name != "" {
+		p.info.Filename = filepath.Base(name)
 	}
 	p.start += p.parseID3v2(0, size)
 	hadID3 := p.start > 0
