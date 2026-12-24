@@ -1,0 +1,45 @@
+{
+    "avdataoffset": 11436,
+    "avdataend": 14943,
+    "fileformat": "mp4",
+    "error": [
+        "fragmented mp4 files not currently supported"
+    ],
+    "warning": [
+        "Unknown QuickTime atom type: \"btrt\" (62 74 72 74), 20 bytes at offset 1029",
+        "Unknown QuickTime atom type: \"mvex\" (6d 76 65 78), 72 bytes at offset 1087",
+        "Unknown QuickTime atom type: \"mfra\" (6d 66 72 61), 186 bytes at offset 14757"
+    ],
+    "mime_type": "video/mp4",
+    "playtime_seconds": 0.438375,
+    "bitrate": 64000,
+    "audio": {
+        "dataformat": "mp4",
+        "bitrate": 64000,
+        "codec": "ISO/IEC 14496-3 AAC",
+        "sample_rate": 44100,
+        "channels": 1,
+        "bits_per_sample": 16,
+        "lossless": false
+    },
+    "video": {
+        "dataformat": "quicktime",
+        "rotate": 0,
+        "resolution_x": 160,
+        "resolution_y": 120,
+        "fourcc": "avc1",
+        "codec": "H.264/MPEG-4 AVC"
+    },
+    "tags": {
+        "language": [
+            "Undetermined"
+        ],
+        "encoding_tool": [
+            "Lavf63.16.100"
+        ]
+    },
+    "tag_sources": [
+        "quicktime"
+    ],
+    "pictures": []
+}

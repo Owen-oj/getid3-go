@@ -1,0 +1,63 @@
+{
+    "avdataoffset": 48,
+    "avdataend": 13242,
+    "fileformat": "mp4",
+    "warning": [
+        "Unknown QuickTime atom type: \"btrt\" (62 74 72 74), 20 bytes at offset 12354"
+    ],
+    "mime_type": "video/mp4",
+    "playtime_seconds": 1,
+    "bitrate": 105552,
+    "audio": {
+        "dataformat": "mp4",
+        "bitrate": 62497,
+        "codec": "ISO/IEC 14496-3 AAC",
+        "sample_rate": 44100,
+        "channels": 1,
+        "bits_per_sample": 16,
+        "lossless": false
+    },
+    "video": {
+        "dataformat": "quicktime",
+        "rotate": 0,
+        "resolution_x": 160,
+        "resolution_y": 120,
+        "fourcc": "avc1",
+        "codec": "H.264/MPEG-4 AVC",
+        "frame_rate": 25,
+        "bitrate": 43055
+    },
+    "tags": {
+        "language": [
+            "Undetermined"
+        ],
+        "title": [
+            "Café ☕ Title"
+        ],
+        "artist": [
+            "The Artist"
+        ],
+        "album": [
+            "An Album"
+        ],
+        "creation_date": [
+            "2024"
+        ],
+        "encoding_tool": [
+            "Lavf63.16.100"
+        ],
+        "comment": [
+            "A comment"
+        ],
+        "genre": [
+            "Rock"
+        ],
+        "track_number": [
+            "3/12"
+        ]
+    },
+    "tag_sources": [
+        "quicktime"
+    ],
+    "pictures": []
+}

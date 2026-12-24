@@ -1,0 +1,46 @@
+{
+    "avdataoffset": 178,
+    "avdataend": 16178,
+    "fileformat": "wav",
+    "mime_type": "audio/wav",
+    "playtime_seconds": 1,
+    "bitrate": 128000,
+    "audio": {
+        "dataformat": "wav",
+        "bitrate_mode": "cbr",
+        "codec": "Pulse Code Modulation (PCM)",
+        "channels": 1,
+        "sample_rate": 8000,
+        "bitrate": 128000,
+        "bits_per_sample": 16,
+        "lossless": true
+    },
+    "video": [],
+    "tags": {
+        "artist": [
+            "The Artist"
+        ],
+        "comment": [
+            "A comment"
+        ],
+        "creationdate": [
+            "2024"
+        ],
+        "genre": [
+            "Rock"
+        ],
+        "title": [
+            "CafÃ© â Title"
+        ],
+        "product": [
+            "An Album"
+        ],
+        "part": [
+            "3/12"
+        ]
+    },
+    "tag_sources": [
+        "riff"
+    ],
+    "pictures": []
+}

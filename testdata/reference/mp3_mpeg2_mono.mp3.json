@@ -1,0 +1,20 @@
+{
+    "avdataoffset": 0,
+    "avdataend": 4466,
+    "fileformat": "mp3",
+    "mime_type": "audio/mpeg",
+    "playtime_seconds": 1.045120228118117,
+    "bitrate": 33358.84146341463,
+    "audio": {
+        "dataformat": "mp3",
+        "channels": 1,
+        "sample_rate": 22050,
+        "bitrate": 33358.84146341463,
+        "bitrate_mode": "vbr",
+        "lossless": false
+    },
+    "video": [],
+    "tags": [],
+    "tag_sources": [],
+    "pictures": []
+}

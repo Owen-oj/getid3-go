@@ -1,0 +1,31 @@
+{
+    "avdataoffset": 36,
+    "avdataend": 22631,
+    "fileformat": "quicktime",
+    "mime_type": "video/quicktime",
+    "playtime_seconds": 1,
+    "bitrate": 180760,
+    "audio": [],
+    "video": {
+        "dataformat": "quicktime",
+        "rotate": 0,
+        "resolution_x": 160,
+        "resolution_y": 120,
+        "codec": "Lavc63.24.100 libx265",
+        "frame_rate": 25,
+        "bitrate": 180760
+    },
+    "tags": {
+        "language": [
+            "Unspecified",
+            "Undetermined"
+        ],
+        "software": [
+            "Lavf63.16.100"
+        ]
+    },
+    "tag_sources": [
+        "quicktime"
+    ],
+    "pictures": []
+}

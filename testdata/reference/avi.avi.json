@@ -1,0 +1,59 @@
+{
+    "avdataoffset": 10122,
+    "avdataend": 27124,
+    "fileformat": "avi",
+    "mime_type": "video/avi",
+    "playtime_seconds": 1.04,
+    "bitrate": 130784.61538461538,
+    "audio": {
+        "dataformat": "mp3",
+        "channels": 1,
+        "sample_rate": 44100,
+        "bitrate": 64000,
+        "bitrate_mode": "cbr",
+        "codec": "MPEG Layer-3",
+        "lossless": false
+    },
+    "video": {
+        "dataformat": "avi",
+        "resolution_x": 160,
+        "resolution_y": 120,
+        "frame_rate": 25,
+        "fourcc": "FMP4",
+        "codec": "",
+        "bitrate": 66784.61538461538
+    },
+    "tags": {
+        "junk": [
+            "odmldmlh"
+        ],
+        "artist": [
+            "The Artist"
+        ],
+        "comment": [
+            "A comment"
+        ],
+        "creationdate": [
+            "2024"
+        ],
+        "genre": [
+            "Rock"
+        ],
+        "title": [
+            "CafÃ© â Title"
+        ],
+        "product": [
+            "An Album"
+        ],
+        "part": [
+            "3/12"
+        ],
+        "software": [
+            "Lavf63.16.100"
+        ]
+    },
+    "tag_sources": [
+        "riff"
+    ],
+    "pictures": []
+}

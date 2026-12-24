@@ -1,0 +1,48 @@
+{
+    "avdataoffset": 273,
+    "avdataend": 4901,
+    "fileformat": "ogg",
+    "mime_type": "audio/ogg; codecs=opus",
+    "playtime_seconds": 1.0065,
+    "bitrate": 36784.89816194734,
+    "audio": {
+        "dataformat": "opus",
+        "bitrate_mode": "vbr",
+        "lossless": false,
+        "channels": 1,
+        "sample_rate": 48000,
+        "bitrate": 36784.89816194734,
+        "encoder": "Lavf63.16.100"
+    },
+    "video": [],
+    "tags": {
+        "encoder": [
+            "Lavc63.24.100 libopus"
+        ],
+        "title": [
+            "Café ☕ Title"
+        ],
+        "artist": [
+            "The Artist"
+        ],
+        "album": [
+            "An Album"
+        ],
+        "genre": [
+            "Rock"
+        ],
+        "date": [
+            "2024"
+        ],
+        "description": [
+            "A comment"
+        ],
+        "track_number": [
+            "3/12"
+        ]
+    },
+    "tag_sources": [
+        "vorbiscomment"
+    ],
+    "pictures": []
+}

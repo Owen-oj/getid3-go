@@ -1,0 +1,82 @@
+{
+    "avdataoffset": 0,
+    "avdataend": 29349,
+    "fileformat": "matroska",
+    "warning": [
+        "Unhandled seekhead element [module.audio-video.matroska.php:660] (5036::SeekPosition [1 bytes]) at 73",
+        "Unhandled seekhead element [module.audio-video.matroska.php:660] (5036::SeekPosition [2 bytes]) at 87",
+        "Unhandled seekhead element [module.audio-video.matroska.php:660] (5036::SeekPosition [2 bytes]) at 102",
+        "Unhandled seekhead element [module.audio-video.matroska.php:660] (5036::SeekPosition [2 bytes]) at 117",
+        "Unhandled seekhead element [module.audio-video.matroska.php:660] (5036::SeekPosition [2 bytes]) at 132",
+        "Unhandled track.video element [module.audio-video.matroska.php:745] (5552::15b0 [4 bytes]) at 398",
+        "Unhandled track element [module.audio-video.matroska.php:852] (5802::16aa [4 bytes]) at 508",
+        "Unhandled clusters.blockgroup element [module.audio-video.matroska.php:1265] (13730::35a2 [4 bytes]) at 29297",
+        "A_AAC audio data contains no header, audio/video bitrates can't be calculated",
+        "getid3_flac() says: [Cannot determine audio bitrate because total stream size is unknown]"
+    ],
+    "mime_type": "video/x-matroska",
+    "playtime_seconds": 1.0230000000000001,
+    "bitrate": 229513.19648093838,
+    "audio": {
+        "dataformat": "aac",
+        "sample_rate": 44100,
+        "channels": 1,
+        "bits_per_sample": 32
+    },
+    "video": {
+        "dataformat": "h264",
+        "resolution_x": 160,
+        "resolution_y": 120,
+        "frame_rate": 25
+    },
+    "tags": {
+        "title": [
+            "Café ☕ Title"
+        ],
+        "muxingapp": [
+            "Lavf63.16.100"
+        ],
+        "writingapp": [
+            "Lavf63.16.100"
+        ],
+        "artist": [
+            "The Artist"
+        ],
+        "album": [
+            "An Album"
+        ],
+        "genre": [
+            "Rock"
+        ],
+        "part_number": [
+            "3/12"
+        ],
+        "date": [
+            "2024"
+        ],
+        "comment": [
+            "A comment"
+        ],
+        "encoder": [
+            "Lavf63.16.100",
+            "Lavc63.24.100 libx264",
+            "Lavc63.24.100 aac",
+            "Lavc63.24.100 flac",
+            "Lavc63.24.100 srt"
+        ],
+        "duration": [
+            "00:00:01.000000000",
+            "00:00:01.023000000",
+            "00:00:00.900000000"
+        ]
+    },
+    "tag_sources": [
+        "matroska"
+    ],
+    "pictures": [
+        {
+            "mime": "image/png",
+            "size": 335
+        }
+    ]
+}

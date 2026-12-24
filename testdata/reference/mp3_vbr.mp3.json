@@ -1,0 +1,53 @@
+{
+    "avdataoffset": 187,
+    "avdataend": 5260,
+    "fileformat": "mp3",
+    "mime_type": "audio/mpeg",
+    "playtime_seconds": 1.0189454374298508,
+    "bitrate": 38840.15625,
+    "audio": {
+        "dataformat": "mp3",
+        "channels": 1,
+        "sample_rate": 44100,
+        "bitrate": 38840.15625,
+        "bitrate_mode": "vbr",
+        "lossless": false
+    },
+    "video": [],
+    "tags": {
+        "title": [
+            "Café ☕ Title"
+        ],
+        "artist": [
+            "The Artist"
+        ],
+        "album": [
+            "An Album"
+        ],
+        "genre": [
+            "Rock"
+        ],
+        "track_number": [
+            "3"
+        ],
+        "recording_time": [
+            "2024"
+        ],
+        "comment": [
+            "A comment"
+        ],
+        "encoder_settings": [
+            "Lavf63.16.100"
+        ],
+        "totaltracks": [
+            "12"
+        ],
+        "year": [
+            "2024"
+        ]
+    },
+    "tag_sources": [
+        "id3v2"
+    ],
+    "pictures": []
+}

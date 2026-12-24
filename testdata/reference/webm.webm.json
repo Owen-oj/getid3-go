@@ -1,0 +1,73 @@
+{
+    "avdataoffset": 0,
+    "avdataend": 15388,
+    "fileformat": "webm",
+    "warning": [
+        "Unhandled seekhead element [module.audio-video.matroska.php:660] (5036::SeekPosition [1 bytes]) at 63",
+        "Unhandled seekhead element [module.audio-video.matroska.php:660] (5036::SeekPosition [1 bytes]) at 77",
+        "Unhandled seekhead element [module.audio-video.matroska.php:660] (5036::SeekPosition [2 bytes]) at 91",
+        "Unhandled seekhead element [module.audio-video.matroska.php:660] (5036::SeekPosition [2 bytes]) at 106",
+        "Unhandled track.video element [module.audio-video.matroska.php:745] (5552::15b0 [8 bytes]) at 353",
+        "Unhandled track element [module.audio-video.matroska.php:852] (5802::16aa [3 bytes]) at 423",
+        "Unhandled track element [module.audio-video.matroska.php:852] (5819::16bb [4 bytes]) at 429",
+        "Unhandled clusters.blockgroup element [module.audio-video.matroska.php:1265] (13730::35a2 [4 bytes]) at 15359",
+        "Unhandled audio type \"A_OPUS\""
+    ],
+    "mime_type": "video/webm",
+    "playtime_seconds": 1.008,
+    "bitrate": 122126.98412698413,
+    "audio": {
+        "dataformat": "A_OPUS",
+        "sample_rate": 48000,
+        "channels": 1,
+        "bits_per_sample": 16
+    },
+    "video": {
+        "dataformat": "V_VP9",
+        "resolution_x": 160,
+        "resolution_y": 120,
+        "frame_rate": 25
+    },
+    "tags": {
+        "title": [
+            "Café ☕ Title"
+        ],
+        "muxingapp": [
+            "Lavf63.16.100"
+        ],
+        "writingapp": [
+            "Lavf63.16.100"
+        ],
+        "artist": [
+            "The Artist"
+        ],
+        "album": [
+            "An Album"
+        ],
+        "genre": [
+            "Rock"
+        ],
+        "part_number": [
+            "3/12"
+        ],
+        "date": [
+            "2024"
+        ],
+        "comment": [
+            "A comment"
+        ],
+        "encoder": [
+            "Lavf63.16.100",
+            "Lavc63.24.100 libvpx-vp9",
+            "Lavc63.24.100 libopus"
+        ],
+        "duration": [
+            "00:00:01.000000000",
+            "00:00:01.008000000"
+        ]
+    },
+    "tag_sources": [
+        "matroska"
+    ],
+    "pictures": []
+}

@@ -1,0 +1,19 @@
+{
+    "avdataoffset": 0,
+    "avdataend": 8478,
+    "fileformat": "aac",
+    "mime_type": "audio/aac",
+    "playtime_seconds": 1.0448979591836736,
+    "bitrate": 64909.68749999999,
+    "audio": {
+        "dataformat": "aac",
+        "sample_rate": 44100,
+        "channels": 1,
+        "bitrate_mode": "cbr",
+        "bitrate": 64909.68749999999
+    },
+    "video": [],
+    "tags": [],
+    "tag_sources": [],
+    "pictures": []
+}

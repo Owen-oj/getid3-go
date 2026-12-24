@@ -1,0 +1,23 @@
+{
+    "avdataoffset": 0,
+    "avdataend": 18463,
+    "fileformat": "mp3",
+    "warning": [
+        "Invalid MPEG audio header (aa aa aa aa ) at offset 18376"
+    ],
+    "mime_type": "audio/mpeg",
+    "playtime_seconds": 3.0164901408450704,
+    "bitrate": 48965.51724137931,
+    "audio": {
+        "dataformat": "mp3",
+        "channels": 1,
+        "sample_rate": 44100,
+        "bitrate": 48965.51724137931,
+        "bitrate_mode": "vbr",
+        "lossless": false
+    },
+    "video": [],
+    "tags": [],
+    "tag_sources": [],
+    "pictures": []
+}

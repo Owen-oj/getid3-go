@@ -1,0 +1,33 @@
+{
+    "avdataoffset": 44,
+    "avdataend": 18400,
+    "fileformat": "mp4",
+    "warning": [
+        "Unknown QuickTime atom type: \"alac\" (61 6c 61 63), 36 bytes at offset 18114"
+    ],
+    "mime_type": "audio/mp4",
+    "playtime_seconds": 1,
+    "bitrate": 146848,
+    "audio": {
+        "dataformat": "mp4",
+        "codec": "Apple Lossless Audio Codec",
+        "sample_rate": 44100,
+        "channels": 1,
+        "bits_per_sample": 16,
+        "lossless": true,
+        "bitrate": 705600
+    },
+    "video": [],
+    "tags": {
+        "language": [
+            "Undetermined"
+        ],
+        "encoding_tool": [
+            "Lavf63.16.100"
+        ]
+    },
+    "tag_sources": [
+        "quicktime"
+    ],
+    "pictures": []
+}
