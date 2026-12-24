@@ -15,13 +15,36 @@ import (
 	"strings"
 )
 
+type id3v2Tag struct {
+	version int
+	size    int64  // bytes it takes up in the file, or 0 if there is no tag
+	unsync  bool   // ID3v2.4 only: every frame is unsynchronised
+	frames  []byte // nil if they could not be read
+}
+
+type id3v2Frame struct {
+	id    string
+	flags [2]byte
+	data  []byte
+}
+
 // parseID3v2 reads an ID3v2 tag at off, which must end by limit, and returns
 // the number of bytes it takes up, or 0 if there is no tag.
 func (p *parser) parseID3v2(off, limit int64) int64 {
+	t, _ := p.readID3v2(off, limit)
+	if t.frames != nil {
+		p.id3v2Frames(t)
+	}
+	return t.size
+}
+
+// readID3v2 finds the frames of a tag. ok is false if some could not be read.
+func (p *parser) readID3v2(off, limit int64) (t id3v2Tag, ok bool) {
 	h := p.src.read(off, 10)
 	if h == nil || string(h[:3]) != "ID3" || h[3] < 2 || h[3] > 4 || h[6]|h[7]|h[8]|h[9] > 127 {
-		return 0
+		return t, true
 	}
+	ok = true
 	version, flags := int(h[3]), h[5]
 	size := synchsafeInt(h[6:10])
 	total := size + 10
@@ -32,18 +55,20 @@ func (p *parser) parseID3v2(off, limit int64) int64 {
 		p.warn("ID3v2 tag of %d bytes runs past the end of the data", total)
 		total = limit - off
 		size = min(size, total-10)
+		ok = false
 	}
+	t = id3v2Tag{version: version, size: total}
 	if size <= 0 {
-		return total
+		return t, ok
 	}
 	if version == 2 && flags&0x40 != 0 {
 		p.warn("compressed ID3v2.2 tag skipped")
-		return total
+		return t, false
 	}
 	b := p.src.read(off+10, size)
 	if b == nil {
 		p.warn("ID3v2 tag of %d bytes could not be read", size)
-		return total
+		return t, false
 	}
 	unsync := flags&0x80 != 0
 	if unsync && version < 4 {
@@ -56,16 +81,34 @@ func (p *parser) parseID3v2(off, limit int64) int64 {
 		}
 		if n > int64(len(b)) {
 			p.warn("invalid ID3v2 extended header")
-			return total
+			return t, false
 		}
 		b = b[n:]
 	}
-	p.id3v2Frames(b, version, unsync)
-	return total
+	t.unsync, t.frames = unsync && version == 4, b
+	return t, ok
 }
 
-func (p *parser) id3v2Frames(b []byte, version int, unsync bool) {
-	tags := p.tags("id3v2")
+func (p *parser) id3v2Frames(t id3v2Tag) {
+	p.tags("id3v2")
+	p.splitID3v2(t, func(f id3v2Frame) { p.id3v2Stored(t, f) })
+}
+
+func (p *parser) id3v2Stored(t id3v2Tag, f id3v2Frame) {
+	data := f.data
+	if t.version > 2 {
+		data = p.id3v2Unpack(f.id, data, t.version, f.flags[1], t.unsync)
+	}
+	if len(data) > 0 {
+		// iTunes also wrote "COM " and the like into v2.3 tags.
+		p.id3v2Frame(p.tags("id3v2"), strings.TrimRight(f.id, " \x00"), data)
+	}
+}
+
+// splitID3v2 calls f for each frame as it is stored. It returns false if it
+// had to give up before the end.
+func (p *parser) splitID3v2(t id3v2Tag, f func(id3v2Frame)) bool {
+	b, version := t.frames, t.version
 	idLen, headerLen := 4, 10
 	if version == 2 {
 		idLen, headerLen = 3, 6
@@ -73,14 +116,17 @@ func (p *parser) id3v2Frames(b []byte, version int, unsync bool) {
 	for len(b) > headerLen && b[0] != 0 {
 		id := string(b[:idLen])
 		var size int64
-		var flags byte
+		var flags [2]byte
+		if version > 2 {
+			flags = [2]byte{b[8], b[9]}
+		}
 		switch version {
 		case 2:
 			size = int64(uintBE(b[3:6]))
 		case 3:
-			size, flags = be32At(b, 4), b[9]
+			size = be32At(b, 4)
 		case 4:
-			size, flags = synchsafeInt(b[4:8]), b[9]
+			size = synchsafeInt(b[4:8])
 			// Some versions of iTunes and Helium wrote plain sizes in v2.4.
 			if plain := be32At(b, 4); plain != size && !frameAt(b, 10+size) && frameAt(b, 10+plain) {
 				size = plain
@@ -88,18 +134,12 @@ func (p *parser) id3v2Frames(b []byte, version int, unsync bool) {
 		}
 		if !validFrameID(id) || size > int64(len(b)-headerLen) {
 			p.warn("invalid ID3v2 frame %q of %d bytes; ignored the rest of the tag", id, size)
-			return
+			return false
 		}
-		data := b[headerLen : int64(headerLen)+size]
+		f(id3v2Frame{id, flags, b[headerLen : int64(headerLen)+size]})
 		b = b[int64(headerLen)+size:]
-		if version > 2 {
-			data = p.id3v2Unpack(id, data, version, flags, unsync)
-		}
-		if len(data) > 0 {
-			// iTunes also wrote "COM " and the like into v2.3 tags.
-			p.id3v2Frame(tags, strings.TrimRight(id, " \x00"), data)
-		}
 	}
+	return true
 }
 
 // id3v2Unpack undoes the per-frame grouping, compression and unsynchronisation

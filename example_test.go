@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 
 	"github.com/Owen-oj/getid3-go"
 )
@@ -32,6 +33,37 @@ func ExampleAnalyzeFile() {
 	// h264, 160x120 (4:3) at 25 fps
 	// aac, 44100 Hz, eng
 	// flac, 48000 Hz, fra
+}
+
+func ExampleEdit() {
+	song, err := os.ReadFile("testdata/mp3_cbr.mp3")
+	if err != nil {
+		log.Fatal(err)
+	}
+	dir, err := os.MkdirTemp("", "")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
+	path := filepath.Join(dir, "song.mp3")
+	if err := os.WriteFile(path, song, 0o644); err != nil {
+		log.Fatal(err)
+	}
+
+	err = getid3.Edit(path).SetTitle("New Title").SetTrackNumber("5").Remove("comment").Save()
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	info, err := getid3.AnalyzeFile(path)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(info.Title(), "by", info.Artist())
+	fmt.Println(info.TrackNumber(), "of", info.Tags.Get("totaltracks"))
+	// Output:
+	// New Title by The Artist
+	// 5 of 12
 }
 
 // Analyze takes any io.ReaderAt, such as a file held in memory.

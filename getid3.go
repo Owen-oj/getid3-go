@@ -5,7 +5,8 @@
 // Derived from getID3 (getid3.php and getid3.lib.php) by James Heinrich.
 
 // Package getid3 reads tags, cover art and stream details from audio and video
-// files. It is a Go port of the most useful parts of the getID3 PHP library.
+// files, and edits the tags of MP3 and FLAC files. It is a Go port of the most
+// useful parts of the getID3 PHP library.
 //
 // Damaged files yield as much as can be recovered, with problems listed in
 // [Info.Warnings]. It is safe to use on untrusted input.
@@ -309,12 +310,22 @@ func (p *parser) mergeTags() {
 	}
 }
 
-func mergeTag(merged Tags, src, key, value string) {
+// totalKeys pairs a number with the key of its total, which some formats store
+// together as "4/12".
+var totalKeys = map[string]string{"track_number": "totaltracks", "disc_number": "totaldiscs"}
+
+// commonKey returns the name Info.Tags uses for key.
+func commonKey(key string) string {
+	key = strings.ToLower(clean(key))
 	if k, ok := commonKeys[key]; ok {
-		key = k
+		return k
 	}
-	total := map[string]string{"track_number": "totaltracks", "disc_number": "totaldiscs"}[key]
-	if total != "" {
+	return key
+}
+
+func mergeTag(merged Tags, src, key, value string) {
+	key = commonKey(key)
+	if total := totalKeys[key]; total != "" {
 		n, of, ok := strings.Cut(value, "/")
 		if ok {
 			mergeTag(merged, src, total, of)
@@ -325,7 +336,7 @@ func mergeTag(merged Tags, src, key, value string) {
 		return
 	}
 	for i, old := range merged[key] {
-		if src == "id3v1" && (strings.HasPrefix(old, value) || lossyCopy(old) == value) {
+		if src == "id3v1" && (strings.HasPrefix(old, value) || strings.HasPrefix(lossyCopy(old), value)) {
 			return
 		}
 		if len(old) > 10 && strings.HasPrefix(value, old) {
