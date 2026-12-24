@@ -9,7 +9,6 @@ package getid3
 import (
 	"encoding/binary"
 	"math"
-	"slices"
 	"strconv"
 	"strings"
 )
@@ -46,7 +45,7 @@ type mp4Parser struct {
 
 // boxes calls f for each box between off and end.
 func (p *parser) boxes(off, end int64, f func(id string, body, end int64)) {
-	for off <= end-8 {
+	for off <= end-8 && p.step() {
 		h := p.src.read(off, 8)
 		if h == nil {
 			return
@@ -126,6 +125,9 @@ func (m *mp4Parser) moov(body, end int64) {
 				m.info.Duration = seconds(length / float64(scale))
 			}
 		case "trak":
+			if len(m.tracks) == 1000 { // each fragment searches this list
+				return
+			}
 			t := &mp4Track{}
 			m.trak(t, body, end)
 			m.tracks = append(m.tracks, t)
@@ -533,17 +535,19 @@ func parseESDS(b []byte) (object, bitrate int, config []byte) {
 
 // addStreams turns the collected tracks into streams.
 func (m *mp4Parser) addStreams() {
-	var helpers []int64
+	helpers := map[int64]bool{}
 	var longest float64
 	for _, t := range m.tracks {
-		helpers = append(helpers, t.chapters...)
+		for _, id := range t.chapters {
+			helpers[id] = true
+		}
 		longest = max(longest, t.seconds())
 	}
 	if m.fragmented || m.info.Duration == 0 {
 		m.info.Duration = seconds(longest)
 	}
 	for _, t := range m.tracks {
-		if t.codec == "" || slices.Contains(helpers, t.id) {
+		if t.codec == "" || helpers[t.id] {
 			continue
 		}
 		bitrate := 0
@@ -667,7 +671,7 @@ var mp4Audio = map[string]string{
 	"alac": "alac", "fLaC": "flac", "Opus": "opus", "ac-3": "ac3", "ec-3": "eac3", "ac-4": "ac4", ".mp3": "mp3",
 	"ms\x00\x55": "mp3", "ms\x00\x02": "adpcm_ms", "ima4": "adpcm_ima_qt", "raw ": "pcm_u8", "ulaw": "pcm_mulaw",
 	"alaw": "pcm_alaw", "samr": "amr_nb", "sawb": "amr_wb", "dtsc": "dts", "dtsh": "dts", "dtsl": "dts", "dtse": "dts",
-	"mlpa": "truehd",
+	"mlpa": "truehd", "apac": "apple_apac",
 }
 
 var mp4Subtitles = map[string]string{

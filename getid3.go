@@ -117,9 +117,11 @@ func (t Tags) Get(key string) string {
 	return ""
 }
 
+const maxValues = 1000 // per key; keeps the search for duplicates cheap
+
 func (t Tags) add(key, value string) {
 	key, value = strings.ToLower(clean(key)), clean(value)
-	if key != "" && value != "" && !slices.Contains(t[key], value) {
+	if key != "" && value != "" && len(t[key]) < maxValues && !slices.Contains(t[key], value) {
 		t[key] = append(t[key], value)
 	}
 }
@@ -155,6 +157,18 @@ type parser struct {
 	sources    []string // tag sources in the order they were found
 	inflated   int64    // bytes decompressed so far
 	rf64Data   int64    // real size of the data chunk in RF64 files
+	steps      int      // boxes, chunks and elements visited so far
+}
+
+// step reports whether another container element may be visited. Real files
+// stay far below the limit; crafted ones could otherwise make us visit the
+// same data over and over.
+func (p *parser) step() bool {
+	const limit = 5_000_000
+	if p.steps++; p.steps == limit {
+		p.warn("gave up after %d elements", limit)
+	}
+	return p.steps < limit
 }
 
 func analyze(r io.ReaderAt, size int64, name string) (*Info, error) {
@@ -281,6 +295,9 @@ func mergeTag(merged Tags, src, key, value string) {
 		}
 		value = trimZeros(n)
 	}
+	if len(merged[key]) >= maxValues {
+		return
+	}
 	for i, old := range merged[key] {
 		if src == "id3v1" && (strings.HasPrefix(old, value) || lossyCopy(old) == value) {
 			return
@@ -327,6 +344,11 @@ func (p *parser) finish() {
 	}
 	if info.Bitrate == 0 && info.Duration > 0 {
 		info.Bitrate = toInt(bits / info.Duration.Seconds())
+	}
+	for i := range info.Video {
+		if v := &info.Video[i]; v.DisplayWidth == 0 || v.DisplayHeight == 0 {
+			v.DisplayWidth, v.DisplayHeight = v.Width, v.Height
+		}
 	}
 	// With one stream of each kind, whatever is not accounted for belongs to
 	// the stream whose bitrate is missing.

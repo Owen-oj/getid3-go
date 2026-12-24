@@ -12,7 +12,7 @@ import (
 func vorbisComment(vendor string, comments ...string) []byte {
 	b := join(le32(len(vendor)), vendor, le32(len(comments)))
 	for _, c := range comments {
-		b = join(b, le32(len(c)), c)
+		b = append(append(b, le32(len(c))...), c...)
 	}
 	return b
 }

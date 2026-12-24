@@ -88,7 +88,7 @@ func vint(b []byte) (v uint64, n int) {
 
 // elements calls f for each child element until f returns false.
 func (p *parser) elements(off, end int64, f func(e element) bool) {
-	for off < end {
+	for off < end && p.step() {
 		e, ok := p.elementAt(off, end)
 		if !ok {
 			p.warn("invalid Matroska element at offset %d", off)
@@ -169,7 +169,7 @@ func (m *mkvParser) parseSegment() {
 		// clusters if their size allows it.
 		return len(m.seeks) == 0 && !e.unknown
 	})
-	for i := 0; i < len(m.seeks) && i < 1000; i++ { // topLevel may add more
+	for i := 0; i < len(m.seeks) && i < 100; i++ { // topLevel may add more
 		s := m.seeks[i]
 		if e, ok := m.elementAt(s.off, m.segment.end); ok && e.id == s.id && e.end <= m.segment.end {
 			m.topLevel(e)
@@ -500,7 +500,7 @@ func (m *mkvParser) durationFromClusters() {
 	if len(b) == 0 || int64(len(b)) == m.segment.end-m.cluster.body {
 		_, last = m.clusterTimes(m.cluster) // the first may be the only one
 	}
-	for len(b) > 0 {
+	for tries := 0; len(b) > 0 && tries < 100; tries++ {
 		i := bytes.LastIndex(b, []byte{0x1F, 0x43, 0xB6, 0x75})
 		if i < 0 {
 			break
@@ -529,7 +529,7 @@ func (m *mkvParser) clusterTimes(c element) (first, last float64) {
 		}
 		return first
 	}
-	for off := c.body; off < c.end; {
+	for off := c.body; off < c.end && m.step(); {
 		e, ok := m.elementAt(off, c.end)
 		if !ok || e.id > 0xFFFFFF { // the next cluster, if this one's size is unknown
 			break

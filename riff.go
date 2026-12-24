@@ -22,7 +22,7 @@ func (c riffChunk) end() int64 { return c.body + c.size }
 // riffChunks calls f for each chunk between off and end. Sizes that run past
 // end are cut to fit and passed on with cut set.
 func (p *parser) riffChunks(off, end int64, f func(c riffChunk, cut bool)) {
-	for off <= end-8 {
+	for off <= end-8 && p.step() {
 		h := p.src.read(off, 8)
 		if h == nil {
 			return

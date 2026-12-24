@@ -22,7 +22,7 @@ type oggPage struct {
 
 func (p *parser) oggPageAt(off int64) (pg oggPage, ok bool) {
 	h := p.src.read(off, 27)
-	if h == nil || string(h[:5]) != "OggS\x00" {
+	if h == nil || !p.step() || string(h[:5]) != "OggS\x00" {
 		return pg, false
 	}
 	pg.first = h[5]&2 != 0
