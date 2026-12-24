@@ -15,6 +15,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"mime/multipart"
 	"os"
 	"path/filepath"
@@ -284,6 +285,9 @@ func (p *parser) mergeTags() {
 			delete(p.info.TagsBySource, src)
 			continue
 		}
+		if src == "id3v2" {
+			set = joinDate(set)
+		}
 		keys := make([]string, 0, len(set))
 		for k := range set {
 			keys = append(keys, k)
@@ -330,6 +334,21 @@ func mergeTag(merged Tags, src, key, value string) {
 		}
 	}
 	merged.add(key, value)
+}
+
+// joinDate combines the year of ID3v2.3 with its separate "DDMM" date frame.
+func joinDate(set Tags) Tags {
+	y, d := set.Get("year"), set.Get("date")
+	if len(y) != 4 || len(d) != 4 || d == y {
+		return set
+	}
+	full := y + "-" + d[2:] + "-" + d[:2]
+	if _, err := time.Parse(time.DateOnly, full); err != nil {
+		return set
+	}
+	set = maps.Clone(set) // TagsBySource keeps the original
+	set["year"], set["date"] = []string{full}, set["date"][1:]
+	return set
 }
 
 func trimZeros(s string) string {
