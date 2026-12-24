@@ -1,0 +1,15 @@
+name: Feature request
+description: A format, tag or detail you would like supported
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: For a new format, a link to its specification or a sample file is useful.

@@ -29,6 +29,13 @@ jobs:
           go-version: stable
           cache: false
       - run: test -z "$(gofmt -l .)"
-      - run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+      - run: go run honnef.co/go/tools/cmd/staticcheck@2026.2.2 ./...
       - run: go test -race ./...
       - run: go test -run '^$' -fuzz=FuzzAnalyze -fuzztime=30s .
+  # The one check branch protection requires, so the matrix can change freely.
+  ci:
+    if: always()
+    needs: [test, checks]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.test.result }} ${{ needs.checks.result }}" = "success success"

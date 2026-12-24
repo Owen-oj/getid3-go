@@ -1,0 +1,28 @@
+name: Bug report
+description: A file is read wrongly, or something crashes
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Security problem, such as a file that hangs or crashes the library? Please [report it privately](https://github.com/Owen-oj/getid3-go/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of the command-line tool
+      description: "`go run github.com/Owen-oj/getid3-go/cmd/getid3@latest yourfile`. Remove anything private."
+      render: json
+  - type: textarea
+    id: file
+    attributes:
+      label: A small file that shows the problem
+      description: Attach it in a zip, or describe how it was made. Only share files you have the right to share.
+  - type: input
+    id: version
+    attributes:
+      label: Version of getid3-go and Go
