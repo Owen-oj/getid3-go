@@ -34,12 +34,18 @@ var samples = map[string]string{
 	"mp4_rotated.mp4":    "mp4",
 	"mp4_multi.mp4":      "mp4",
 	"mov_hevc_pcm.mov":   "mov",
+	"mkv.mkv":            "matroska",
+	"webm.webm":          "webm",
+
+	"webm_no_duration.webm": "webm",
 }
 
 // known lists checks where we differ from the reference tool on purpose.
 var known = map[string]string{
 	// ffprobe extrapolates from the first frames; the file holds 3.03s of frames.
 	"mp3_vbr_noxing.mp3/duration": "3.03",
+	// ffprobe gives none; this is where the last Opus packet ends.
+	"webm_no_duration.webm/duration": "1.008",
 }
 
 type probe struct {

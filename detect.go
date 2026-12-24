@@ -29,6 +29,8 @@ func (p *parser) detect(assumeMP3 bool) func(*parser) {
 		return (*parser).parseWAV
 	case has(0, "RIFF") && has(8, "AVI "):
 		return (*parser).parseAVI
+	case has(0, "\x1A\x45\xDF\xA3"):
+		return (*parser).parseMatroska
 	case len(b) >= 8 && mp4First[string(b[4:8])]:
 		return (*parser).parseMP4
 	case isADTS(b):
